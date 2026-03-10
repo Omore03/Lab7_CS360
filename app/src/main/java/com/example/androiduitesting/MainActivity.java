@@ -2,6 +2,7 @@ package com.example.androiduitesting;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -13,7 +14,7 @@ import android.widget.ListView;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
-    // Declare the variables so that you will be able to reference it later.
+
     ListView cityList;
     EditText newName;
     LinearLayout nameField;
@@ -26,19 +27,11 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         nameField = findViewById(R.id.field_nameEntry);
-        newName  = findViewById(R.id.editText_name);
-
+        newName = findViewById(R.id.editText_name);
         cityList = findViewById(R.id.city_list);
 
-        //String []cities ={"Edmonton", "Vancouver", "Moscow", "Sydney", "Berlin", "Vienna", "Tokyo", "Beijing", "Osaka", "New Delhi"};
-
         dataList = new ArrayList<>();
-
-        //dataList.addAll(Arrays.asList(cities));
-
         cityAdapter = new ArrayAdapter<>(this, R.layout.content, dataList);
-
-
         cityList.setAdapter(cityAdapter);
 
         final Button addButton = findViewById(R.id.button_add);
@@ -51,8 +44,12 @@ public class MainActivity extends AppCompatActivity {
         final Button confirmButton = findViewById(R.id.button_confirm);
         confirmButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String cityName = newName.getText().toString();
-                cityAdapter.add(cityName);
+                String cityName = newName.getText().toString().trim();
+
+                if (!cityName.isEmpty()) {
+                    cityAdapter.add(cityName);
+                }
+
                 newName.getText().clear();
                 nameField.setVisibility(View.INVISIBLE);
             }
@@ -63,6 +60,14 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 cityAdapter.clear();
             }
+        });
+
+        cityList.setOnItemClickListener((parent, view, position, id) -> {
+            String clickedCity = parent.getItemAtPosition(position).toString();
+
+            Intent intent = new Intent(MainActivity.this, ShowActivity.class);
+            intent.putExtra(ShowActivity.EXTRA_CITY_NAME, clickedCity);
+            startActivity(intent);
         });
     }
 }
